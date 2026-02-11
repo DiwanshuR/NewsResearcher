@@ -1,0 +1,6 @@
+.env
+faiss_store_index/
+.idea/
+__pycache__/
+*.pyc
+.venv/
