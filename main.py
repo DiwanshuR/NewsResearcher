@@ -2,10 +2,9 @@ from langchain_classic.chains.qa_with_sources.retrieval import RetrievalQAWithSo
 from langchain_groq import ChatGroq
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-import pickle
 import os
 import time
-from langchain_community.document_loaders import UnstructuredURLLoader
+from langchain_community.document_loaders import SeleniumURLLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import streamlit as st
 from langchain_classic.memory import ConversationBufferMemory
@@ -39,19 +38,18 @@ main_placeholder = st.empty() # This is used to show status updates like "Proces
 
 
 if process_url_clicked:
-    # 1. Load Data update -> load data with browser headers
-    # We need to add a User-Agent Header so the news sites think your Python script is a Chrome browser.
-    loader = UnstructuredURLLoader(
-        urls=urls,
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36"}
-    )
-    main_placeholder.text("Data Loading...Started...✅")
+    # Use Selenium to bypass the "Access Denied" blocks
+    loader = SeleniumURLLoader(urls=urls)
+
+    main_placeholder.text("Data Loading... (Opening Browser)...Started...✅")
     data = loader.load()
 
-    # Update!! DEBUG SEE what was actually scraped
-    print(f"Scraped {len(data)} articles")
-    if len(data) > 0:
-        print(f"First 500 chars of article 1: {data[0].page_content[:500]}")
+    # DEBUG check: This should now show actual article text
+    if data:
+        print(f"DEBUG: Scraped {len(data)} articles")
+        print(f"DEBUG: First 500 chars: {data[0].page_content[:500]}")
+    else:
+        print("DEBUG: Scraper returned nothing.")
 
     # 2. Split Data
     text_splitter = RecursiveCharacterTextSplitter(
